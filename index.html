@@ -105,7 +105,8 @@
 
   /* ===== horizontal life-journey (side-scroller) ===== */
   .journey-h{position:relative;}                 /* tall element; height set by JS to provide scroll distance */
-  .stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#F2EDE2;}
+  /* pan-y: the browser keeps native vertical scrolling, horizontal swipes are handed to JS (carousel drag) */
+  .stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#F2EDE2;touch-action:pan-y;}
   .track{position:absolute;top:0;left:0;height:100%;display:flex;will-change:transform;z-index:2;}
   .hpanel{position:relative;flex:none;width:100vw;height:100%;}
   .panel-inner{position:absolute;left:clamp(24px,8vw,150px);top:14vh;max-width:min(540px,46vw);will-change:opacity,transform;}
@@ -587,39 +588,129 @@
   // magnetic snap state (detected in the rAF loop so Lenis's micro-scroll tail
   // near rest doesn't keep deferring it). lenisInst is set once Lenis starts.
   var lenisInst = null, snapping = false, snapLastSY = -1, snapStable = 0, touching = false, lastInput = 0;
+  var lastDir = 0;        // +1 heading forward (down / left-swipe), -1 heading back; biases the snap
+  var glideUntil = 0;     // while a swipe glide is running the magnet stays out of the way
+
+  function journeyTop() { return journeyH.getBoundingClientRect().top + window.scrollY; }
+  function clampPane(i) { return i < 0 ? 0 : i > N - 1 ? N - 1 : i; }
+  function easeInOutSine(t) { return -(Math.cos(Math.PI * t) - 1) / 2; }
+  function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+
+  // scroll to an absolute y. Lenis when it's running, plain window scroll otherwise (reduced motion).
+  function scrollToY(y, duration, easing, done) {
+    if (lenisInst) {
+      lenisInst.scrollTo(y, duration ? { duration: duration, easing: easing, onComplete: done } : { immediate: true });
+    } else {
+      window.scrollTo(0, y);
+      if (done) done();
+    }
+  }
+
+  // Magnetic snap. People tend to stop scrolling once the copy reaches the middle of the
+  // screen (that's where it's easiest to read), which is well short of where the pane
+  // actually rests, so the magnet covers the whole pane: wherever you come to rest inside
+  // the journey, the nearest chapter glides into its left-aligned home. The direction you
+  // were travelling tips the choice, so a chapter you were moving towards (whose text was
+  // drifting in from the right) wins once you're 40% of the way there.
   function snapToNearest() {
     if (!lenisInst) return;
-    var jTop = journeyH.getBoundingClientRect().top + window.scrollY;
+    var jTop = journeyTop();
     var rel = window.scrollY - jTop;
     if (rel < -2 || rel > maxX + 2) return;                 // only inside the pinned journey
-    var i = Math.round(rel / vw);
-    if (i < 0) i = 0; if (i > N - 1) i = N - 1;
-    var off = Math.abs(rel - i * vw);                        // distance from that pane's centre
-    if (off < 2 || off > vw * 0.10) return;                 // only assist when already within 10% of a pane
+    var frac = rel / vw, base = Math.floor(frac), f = frac - base, i;
+    if (lastDir > 0) i = f > 0.4 ? base + 1 : base;
+    else if (lastDir < 0) i = f < 0.6 ? base : base + 1;
+    else i = Math.round(frac);
+    i = clampPane(i);
+    var off = Math.abs(rel - i * vw);                        // distance from that pane's resting spot
+    if (off < 2) return;
     snapping = true;
-    lenisInst.scrollTo(jTop + i * vw, {
-      duration: 1.6,
-      easing: function (t) { return -(Math.cos(Math.PI * t) - 1) / 2; },  // easeInOutSine — long, gentle pull-in + settle
-      onComplete: function () { snapping = false; }
-    });
+    // long, gentle pull-in + settle; a little longer the further it has to travel
+    scrollToY(jTop + i * vw, 1.1 + Math.min(off / vw, 1), easeInOutSine, function () { snapping = false; });
   }
   // fresh user input cancels a snap and starts a grace period, so you can always
   // pull off a pane (the magnet won't grab again until you stop feeding input).
-  function cancelSnap() { snapping = false; snapStable = 0; lastInput = performance.now(); }
+  function cancelSnap() { snapping = false; snapStable = 0; glideUntil = 0; lastInput = performance.now(); }
+
+  // ---- carousel swipe: a horizontal finger drag on the journey moves it sideways, 1:1 ----
+  // Lots of people treat the journey like a carousel and swipe left instead of up.
+  // Vertical swipes stay fully native; once a gesture is clearly horizontal we take it:
+  // the track follows the finger, and on release it glides to the next / previous chapter
+  // (a flick or a drag past ~18% of the screen), or settles back if it was just a nudge.
+  var sw = null;
+  function startSwipe() {
+    window.addEventListener('touchstart', function (e) {
+      touching = true; cancelSnap();
+      sw = null;
+      if (e.touches.length !== 1 || !stage.contains(e.target)) return;
+      var jTop = journeyTop(), rel = window.scrollY - jTop;
+      if (rel < -2 || rel > maxX + 2) return;               // the stage is only pinned inside this range
+      var t = e.touches[0];
+      sw = { x0: t.clientX, y0: t.clientY, lx: t.clientX, lt: performance.now(), v: 0,
+             jTop: jTop, rel0: rel, lock: '' };
+    }, { passive: true });
+
+    // non-passive (on the stage only, not the whole window) so a locked horizontal drag
+    // can stop the browser from treating it as anything else
+    stage.addEventListener('touchmove', function (e) {
+      if (!sw || e.touches.length !== 1) return;
+      var t = e.touches[0], dx = t.clientX - sw.x0, dy = t.clientY - sw.y0;
+      if (!sw.lock) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) < 8) return;   // still deciding: could be a tap
+        sw.lock = Math.abs(dx) > Math.abs(dy) * 1.15 ? 'h' : 'v';
+        if (sw.lock === 'v') { sw = null; return; }             // vertical: hand back to native scroll
+      }
+      if (e.cancelable) e.preventDefault();
+      var now = performance.now(), dt = now - sw.lt;
+      if (dt > 0) sw.v = sw.v * 0.6 + ((t.clientX - sw.lx) / dt) * 0.4;   // smoothed px/ms
+      sw.lx = t.clientX; sw.lt = now;
+      // finger left => journey forward. kept inside the journey so a swipe never shoves you into the work section
+      var rel = sw.rel0 - dx;
+      if (rel < 0) rel = 0; if (rel > maxX) rel = maxX;
+      lastDir = dx < 0 ? 1 : -1;
+      scrollToY(sw.jTop + rel, 0);
+    }, { passive: false });
+
+    window.addEventListener('touchmove', cancelSnap, { passive: true });
+
+    function end() {
+      touching = false; cancelSnap();
+      var s = sw; sw = null;
+      if (!s || s.lock !== 'h') return;
+      var base = clampPane(Math.round(s.rel0 / vw));
+      var cur = (window.scrollY - s.jTop) / vw;
+      var drag = (s.x0 - s.lx);                               // +ve = finger moved left = forward
+      var fwd = -s.v;                                          // forward velocity, px/ms
+      var i;
+      if (fwd > 0.3 || (drag > vw * 0.18 && fwd > -0.1)) i = base + 1;
+      else if (fwd < -0.3 || (drag < -vw * 0.18 && fwd < 0.1)) i = base - 1;
+      else i = Math.round(cur);
+      i = clampPane(i);
+      var y = s.jTop + i * vw, dist = Math.abs(window.scrollY - y);
+      if (dist < 1) return;
+      var dur = REDUCE ? 0 : 0.45 + Math.min(dist / vw, 1) * 0.35;
+      glideUntil = performance.now() + dur * 1000 + 120;
+      scrollToY(y, dur, easeOutCubic);
+    }
+    window.addEventListener('touchend', end, { passive: true });
+    window.addEventListener('touchcancel', end, { passive: true });
+  }
 
   function loop() {
     p += (target - p) * SMOOTHING;
     render();
     // as the scroll glides to a near-stop, gently pull onto a pane if we're close to one.
     // re-checked across a short window so Lenis's slow creep into the capture zone is caught.
-    if (lenisInst && !snapping && !touching && performance.now() - lastInput > 450) {
-      var sy = window.scrollY;
+    var sy = window.scrollY, now = performance.now();
+    // remember which way the user was travelling (ignoring our own snap / glide motion)
+    if (!snapping && now > glideUntil && snapLastSY >= 0 && Math.abs(sy - snapLastSY) >= 1) lastDir = sy > snapLastSY ? 1 : -1;
+    if (lenisInst && !snapping && !touching && now > glideUntil && now - lastInput > 450) {
       if (Math.abs(sy - snapLastSY) < 3) {
         if (snapStable < 5) snapStable++;
         if (snapStable >= 2) snapToNearest();   // keep checking while slow so the creep into the zone is caught
       } else snapStable = 0;
-      snapLastSY = sy;
     }
+    snapLastSY = sy;
     requestAnimationFrame(loop);
   }
 
@@ -627,17 +718,27 @@
   // Skipped under reduced-motion so the page uses plain native scroll.
   function startLenis() {
     if (REDUCE || !window.Lenis) return;
-    var lenis = new Lenis({ lerp: 0.09, wheelMultiplier: 1, smoothWheel: true });
+    var lenis = new Lenis({
+      lerp: 0.09, wheelMultiplier: 1, smoothWheel: true,
+      // trackpad side-swipes (wheel deltaX) also drive the journey, carousel-style...
+      gestureOrientation: 'both',
+      // ...but only while the journey is on screen. Below it, a sideways swipe stays native
+      // (so things like the browser's back-swipe keep working) instead of scrolling the page.
+      virtualScroll: function (d) {
+        if (!d.event || d.event.type.indexOf('wheel') < 0) return true;
+        if (Math.abs(d.deltaX) <= Math.abs(d.deltaY)) return true;
+        var rel = window.scrollY - journeyTop();
+        return rel >= -2 && rel <= maxX + 2;
+      }
+    });
     lenisInst = lenis;
     function lraf(t) { lenis.raf(t); requestAnimationFrame(lraf); }
     requestAnimationFrame(lraf);
     lenis.on('scroll', onScroll);
     // any fresh user input cancels an in-flight snap so we never fight the user
+    // (touch input is handled in startSwipe)
     window.addEventListener('wheel', cancelSnap, { passive: true });
     window.addEventListener('keydown', cancelSnap);
-    window.addEventListener('touchstart', function () { touching = true; cancelSnap(); }, { passive: true });
-    window.addEventListener('touchmove', cancelSnap, { passive: true });
-    window.addEventListener('touchend', function () { touching = false; cancelSnap(); }, { passive: true });
   }
 
   // Scroll-reveal for the vertical work + footer (IntersectionObserver, not scroll listeners).
@@ -689,6 +790,7 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { measure(); onScroll(); });
   onScroll();
   startLenis();
+  startSwipe();
   startReveals();
   startWordCycle();
   setTimeout(warmDemos, 1800); // give frame preloads a head start, then wake the demos
