@@ -477,14 +477,18 @@
     }
     return reels;
   }
+  // Real odometer carry: a digit only moves while the digit below it rolls from 9 -> 0,
+  // so on a whole number (2009, 2019, age 19) every higher digit sits perfectly level.
   function odoDigitPos(value, place) {
-    var P = Math.pow(10, place), scaled = value / P, fl = Math.floor(scaled);
-    var base = ((fl % 10) + 10) % 10, frac = scaled - fl, roll;
-    if (place === 0) roll = frac;                                              // units roll continuously
-    else { var w = 0.12; roll = frac > (1 - w) ? (frac - (1 - w)) / w : 0; }   // higher digits carry only near the wrap
-    return base + roll;
+    var P = Math.pow(10, place), fl = Math.floor(value / P);
+    var base = ((fl % 10) + 10) % 10;
+    if (place === 0) return base + (value - fl);                               // units roll continuously
+    var below = odoDigitPos(value, place - 1);                                 // 0..10 for the next digit down
+    return base + (below > 9 ? below - 9 : 0);
   }
   function setOdo(reels, value) {
+    var r = Math.round(value);
+    if (Math.abs(value - r) < 0.002) value = r;                                // settle smoothing jitter onto the integer
     for (var i = 0; i < reels.length; i++) reels[i].style.transform = 'translateY(' + (-odoDigitPos(value, reels.length - 1 - i)) + 'em)';
   }
   var yearReels = buildOdo(document.getElementById('yearOdo'), 4);
