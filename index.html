@@ -993,7 +993,9 @@
   function readHashClip() {
     var q = new URLSearchParams(location.hash.slice(1)), v = parseFloat(q.get('c'));
     if (!(v >= 0 && v <= 1)) return null;
-    return { p: v, m: (q.get('m') || '').trim().slice(0, 80) };
+    // the note comes from whoever made the link: drop control / invisible / bidi-override characters
+    var m = (q.get('m') || '').replace(/[ -​-‏‪-‮⁦-⁩]/g, '');
+    return { p: v, m: m.trim().slice(0, 80) };
   }
 
   function hideToast() { toast.classList.remove('show'); }
@@ -1001,7 +1003,8 @@
     var info = clipInfo(c), url = clipUrl(c), note = toast.querySelector('.ct-note');
     toast.querySelector('.ct-k').textContent = label + ' · ' + info.k;
     toast.querySelector('.ct-title').textContent = info.title;
-    note.textContent = c.m ? '“' + c.m + '”' : '';
+    // a shared link's note is the sharer's words, not this page's copy: say so
+    note.textContent = c.m ? '“' + c.m + '”' + (c === sharedClip ? ' (note from whoever shared this link)' : '') : '';
     note.hidden = !c.m;
     toast.querySelector('.ct-link').textContent = url.replace(/^https?:\/\//, '');
     copyBtn.textContent = 'COPY LINK';
