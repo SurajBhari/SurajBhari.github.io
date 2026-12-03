@@ -994,7 +994,7 @@
     var q = new URLSearchParams(location.hash.slice(1)), v = parseFloat(q.get('c'));
     if (!(v >= 0 && v <= 1)) return null;
     // the note comes from whoever made the link: drop control / invisible / bidi-override characters
-    var m = (q.get('m') || '').replace(/[ -​-‏‪-‮⁦-⁩]/g, '');
+    var m = (q.get('m') || '').replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, '');
     return { p: v, m: m.trim().slice(0, 80) };
   }
 
