@@ -37,7 +37,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Space+Mono:wght@400;700&family=Schoolbell&family=Patrick+Hand&family=Reenie+Beanie&family=Caveat:wght@500&family=Dawning+of+a+New+Day&display=swap" rel="stylesheet">
 
 <script src="vendor/lenis.min.js"></script>
 
@@ -99,6 +99,8 @@
   /* accessibility: collapse looping + reveal motion when the user asks for less */
   @media (prefers-reduced-motion: reduce){
     .cue-row .arrow{animation:none !important;}
+    .live-dot{animation:none !important;}
+    .clip-toast{transition:none !important;}
     .reveal{opacity:1 !important;transform:none !important;transition:none !important;}
     /* the sketch blur-to-focus reveal always runs, even under reduced motion */
   }
@@ -147,11 +149,51 @@
   .odo-d{display:flex;align-items:center;justify-content:center;height:1em;line-height:1;}
   .age-num{display:inline-flex;align-items:center;}
 
+  /* ===== !clip: the journey is a stream and the top progress bar is its scrubber ===== */
+  .scrub{position:fixed;top:0;left:0;right:0;height:3px;z-index:50;}
+  .scrub-fill{height:100%;background:#15120C;width:0%;}
+  /* clip markers hang off the bar like the extension's markers on a YouTube scrubber.
+     the button is a generous hit area; the visible tick is the ::after */
+  .scrub-mark{position:absolute;top:0;width:18px;height:20px;margin-left:-9px;border:0;padding:0;background:none;cursor:pointer;}
+  .scrub-mark::after{content:'';position:absolute;left:7.5px;top:0;width:3px;height:11px;background:#15120C;box-shadow:0 0 0 1.5px #F2EDE2;transition:height .25s cubic-bezier(.16,1,.3,1);}
+  .scrub-mark.shared::after{height:16px;}
+  @media (hover:hover){.scrub-mark:hover::after{height:18px;}}
+
+  .chat{position:absolute;left:clamp(24px,8vw,150px);bottom:calc(13px + 3.5vh);z-index:7;display:flex;align-items:center;gap:10px;
+    width:min(290px,26vw);min-width:230px;height:42px;padding:0 6px 0 14px;background:#F2EDE2;border:1px solid rgba(21,18,12,.45);border-radius:2px;
+    font-family:'Space Mono',monospace;font-size:13px;transition:border-color .2s;}
+  .chat:focus-within{border-color:#15120C;}
+  .chat input{flex:1;min-width:0;border:0;background:none;font:inherit;color:#15120C;outline:none;padding:0;}
+  .chat input::placeholder{color:rgba(21,18,12,.45);}
+  .chat button{flex:none;border:0;background:#15120C;color:#F2EDE2;font:inherit;font-size:11px;letter-spacing:.16em;height:30px;padding:0 11px;border-radius:1px;cursor:pointer;}
+
+  .clip-toast{position:absolute;left:clamp(24px,8vw,150px);bottom:calc(13px + 3.5vh + 56px);z-index:8;width:min(360px,calc(100vw - 44px));
+    background:#15120C;color:#F2EDE2;padding:18px 20px 16px;font-family:'Space Mono',monospace;font-size:12px;
+    opacity:0;transform:translateY(10px);pointer-events:none;transition:opacity .35s ease,transform .5s cubic-bezier(.16,1,.3,1);}
+  .clip-toast.show{opacity:1;transform:none;pointer-events:auto;}
+  .ct-k{font-size:11px;letter-spacing:.2em;opacity:.6;padding-right:24px;}
+  .ct-title{font-family:'Newsreader',serif;font-size:26px;line-height:1.08;letter-spacing:-0.015em;margin-top:8px;}
+  .ct-note{font-family:'Newsreader',serif;font-style:italic;font-size:18px;line-height:1.3;opacity:.85;margin-top:6px;}
+  .ct-row{display:flex;align-items:center;gap:12px;margin-top:16px;}
+  .ct-link{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.55;}
+  .ct-row button{flex:none;border:1px solid rgba(242,237,226,.6);background:none;color:inherit;font:inherit;font-size:11px;letter-spacing:.14em;padding:7px 10px;cursor:pointer;}
+  .ct-x{position:absolute;top:10px;right:10px;width:28px;height:28px;border:0;background:none;color:inherit;font:inherit;font-size:16px;opacity:.6;cursor:pointer;padding:0;}
+
+  /* live StreamSnip count in the "Now" chapter, rolled on the same odometer as the year */
+  .live{margin-top:30px;font-family:'Space Mono',monospace;}
+  .live[hidden]{display:none;}
+  .live-k{font-size:11px;letter-spacing:.22em;opacity:.6;display:flex;align-items:center;gap:9px;}
+  .live-dot{width:7px;height:7px;border-radius:50%;background:currentColor;animation:livepulse 1.8s ease-in-out infinite;}
+  @keyframes livepulse{0%,100%{opacity:1}50%{opacity:.2}}
+  .live-row{display:flex;align-items:center;gap:16px;margin-top:12px;}
+  .live-n{flex:none;font-size:clamp(34px,3.4vw,52px);line-height:1;letter-spacing:-0.02em;}
+  .live-cap{font-size:12px;line-height:1.6;opacity:.75;max-width:44ch;}
+
   /* ground + foreground walker */
   .ground{position:absolute;left:0;right:0;bottom:0;height:13px;z-index:3;
     background:repeating-linear-gradient(90deg,rgba(21,18,12,.34) 0 2px,transparent 2px 48px);
     border-bottom:1px solid rgba(21,18,12,.34);}
-  .walker{position:absolute;left:50%;bottom:-4vh;height:48vh;transform:translateX(-50%);z-index:4;pointer-events:none;}
+  .walker,.shadow{position:absolute;left:50%;bottom:-4vh;height:48vh;transform:translateX(-50%);z-index:4;pointer-events:none;}
   /* no filter on the bare canvas (luma-key would render empty pixels solid black). */
   .walker canvas{height:100%;width:auto;display:block;}
   /* A CSS filter animation can't interpolate a list containing url(), so animating
@@ -160,6 +202,28 @@
   @keyframes sketchFocus{from{filter:blur(60px);}to{filter:blur(0);}}
   .walker.lit canvas{filter:url(#lumakey);}
   .walker.lit{animation:sketchFocus 1s linear;}
+
+  /* the grown man's shadow on the wall behind him, walking in step; it sits under the copy (z 1 < track) */
+  .shadow{z-index:1;}
+  .shadow canvas{height:100%;width:auto;display:block;opacity:0;filter:blur(1.5px);transform-origin:48% 90.5%;}
+
+  /* footprints left on the ground, sized to the foot that made them. they live in the moving track */
+  .prints{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;}
+  .print{position:absolute;color:#15120C;opacity:0;transition:opacity .6s ease;}
+  .print.on{opacity:.75;}
+  .print.far{opacity:0;}
+  .print.far.on{opacity:.45;}
+  .print svg{display:block;width:100%;height:100%;overflow:visible;}
+
+  /* the chapter titles grow up too: each is written in the hand of that age, and writes
+     itself on, line by line, as you walk into the chapter. --k evens out each font's size */
+  .panel-inner h2.hand{font-size:calc(clamp(34px,4.6vw,68px) * var(--k,1));font-weight:400;letter-spacing:0;line-height:1.08;}
+  .hand .ln{display:block;padding:.15em .25em .35em;margin:-.15em -.25em -.35em;}
+  .panel-inner h2.hand-6{font-family:'Schoolbell',cursive;}
+  .panel-inner h2.hand-12{font-family:'Patrick Hand',cursive;}
+  .panel-inner h2.hand-16{font-family:'Reenie Beanie',cursive;--k:1.3;line-height:.98;}
+  .panel-inner h2.hand-20{font-family:'Caveat',cursive;--k:1.12;font-weight:500;}
+  .panel-inner h2.hand-22{font-family:'Dawning of a New Day',cursive;--k:1.1;line-height:.86;}
 
   @media (max-width:880px){
     /* the theme toggle sits in the top-right corner, so the HUD steps left of it
@@ -172,6 +236,7 @@
     .panel-inner{left:22px;right:22px;max-width:none;top:max(84px,11vh);}
     .panel-inner h1{font-size:clamp(52px,15vw,72px);}
     .panel-inner h2{font-size:clamp(28px,7.6vw,40px);margin-bottom:16px;}
+    .panel-inner h2.hand{font-size:calc(clamp(28px,7.6vw,40px) * var(--k,1));}
     .panel-inner p{font-size:16px;line-height:1.5;}
     .panel-inner p.lede{font-size:18px;margin-top:22px;}
     .eyebrow{font-size:11px;margin-bottom:14px;}
@@ -180,8 +245,19 @@
     .tags span,.tags a{padding:5px 10px;}
     .cue-row{margin-top:26px;}
     .cue-row a{padding:8px 0 3px;}
-    .walker{height:min(30vh,250px);bottom:-2vh;}
+    .walker,.shadow{height:min(30vh,250px);bottom:-2vh;}
     .ground{bottom:0;}
+    /* phones: no typing a note (the keyboard would shove the pinned stage around), just a !clip button */
+    .chat{left:auto;right:12px;bottom:26px;width:auto;min-width:0;height:auto;padding:0;border:0;background:none;}
+    .chat input{display:none;}
+    .chat button{height:40px;padding:0 14px;}
+    .clip-toast{left:22px;bottom:80px;}
+    .ct-title{font-size:22px;}
+    .live{margin-top:20px;}
+    .panel-inner:has(.live:not([hidden])) .tags{display:none;}  /* they repeat the copy; the live count needs the room above the walker */
+    .live-row{margin-top:8px;gap:12px;}
+    .live-n{font-size:30px;}
+    .live-cap{font-size:11px;}
     .gh-grid{grid-template-columns:1fr !important;}
     .demo-grid{grid-template-columns:1fr 1fr !important;}
     .showcase{padding:84px 22px !important;}
@@ -200,6 +276,7 @@
     .panel-inner{top:52px;right:auto;max-width:56vw;}
     .panel-inner h1{font-size:44px;}
     .panel-inner h2{font-size:28px;margin-bottom:10px;}
+    .panel-inner h2.hand{font-size:calc(28px * var(--k,1));}
     .panel-inner p{font-size:14px;line-height:1.45;}
     .panel-inner p.lede{font-size:15px;max-width:none;margin-top:14px;}
     .eyebrow{margin-bottom:8px;}
@@ -207,7 +284,7 @@
     .tags{margin-top:12px;gap:6px;}
     .tags span,.tags a{padding:4px 8px;}
     .cue-row{margin-top:14px;}
-    .walker{left:80%;height:62vh;bottom:-3vh;}
+    .walker,.shadow{left:80%;height:62vh;bottom:-3vh;}
   }
 </style>
 </head>
@@ -227,10 +304,13 @@
            keyed result back inside the source's own alpha so the spurious edge can't show. -->
       <feComposite in="keyed" in2="SourceGraphic" operator="in"></feComposite>
     </filter>
+    <!-- footprints, toes pointing right (the way he walks). drawn flat; squashed into perspective by the box -->
+    <symbol id="fp-shoe" viewBox="0 0 30 12"><path d="M2.5 6c0-2.6 2.2-3.6 5.2-3.5 3 .1 5 .9 8 .4 5-.9 10.6-.6 12.3 2.7 1 2.6-2.2 4.4-7.3 3.9-4-.4-6.9-.3-9.8.3C6.8 10.6 2.5 9.2 2.5 6z" fill="currentColor" fill-opacity=".14" stroke="currentColor" stroke-opacity=".55" stroke-width=".8" vector-effect="non-scaling-stroke"/><path d="M9 4.2v3.8M12 4v4.2M18 3.3v5M21.5 3.2v5.2M25 3.6v4.4" stroke="currentColor" stroke-opacity=".3" stroke-width=".6" vector-effect="non-scaling-stroke"/></symbol>
+    <symbol id="fp-bare" viewBox="0 0 30 12"><path d="M2.5 6c0-2.3 1.9-3.2 4.6-3.1 2.8.1 4.2 1.4 7.2 1 3.4-.5 6.8-1.3 7.9 1.6.8 2.4-1.9 4-5.6 3.7-2.6-.2-4.4.4-7.1.7C5.2 10.2 2.5 8.6 2.5 6z" fill="currentColor" fill-opacity=".16" stroke="currentColor" stroke-opacity=".5" stroke-width=".8" vector-effect="non-scaling-stroke"/><g fill="currentColor" fill-opacity=".35"><ellipse cx="25.6" cy="3.4" rx="1.9" ry="1.5"/><ellipse cx="27.3" cy="5.6" rx="1.3" ry="1.1"/><ellipse cx="27.4" cy="7.6" rx="1.1" ry=".95"/><ellipse cx="26.7" cy="9.3" rx=".95" ry=".85"/><ellipse cx="25.4" cy="10.6" rx=".8" ry=".7"/></g></symbol>
   </defs></svg>
 
-  <div style="position:fixed;top:0;left:0;right:0;height:3px;z-index:50;background:transparent;">
-    <div id="progressBar" style="height:100%;background:#15120C;width:0%;"></div>
+  <div class="scrub" id="scrub">
+    <div class="scrub-fill" id="progressBar"></div>
   </div>
 
   <div class="journey-h" id="journeyH">
@@ -244,6 +324,7 @@
 
       <!-- horizontal track of scenes -->
       <div class="track" id="track">
+        <div class="prints" id="prints" aria-hidden="true"></div>
 
         <section class="hpanel">
           <div class="panel-inner">
@@ -257,7 +338,7 @@
         <section class="hpanel">
           <div class="panel-inner">
             <div class="eyebrow">2009 · Age 6 · Dungargarh</div>
-            <h2>The first screen.</h2>
+            <h2 class="hand hand-6"><span class="ln">The first screen.</span></h2>
             <p>I sat in front of a computer for the first time at six. The first world I remember getting lost in was <a class="ilink" href="https://en.wikipedia.org/wiki/Jazz_Jackrabbit_2" target="_blank" rel="noopener"><em>Jazz Jackrabbit 2</em></a>: a green rabbit, a side-scroller, and an afternoon that quietly turned into years.</p>
             <div class="tags"><span>First computer · age 6</span><span>Jazz Jackrabbit 2</span><span>Rajasthan</span></div>
           </div>
@@ -266,7 +347,7 @@
         <section class="hpanel">
           <div class="panel-inner">
             <div class="eyebrow">2008-2021 · School</div>
-            <h2>Three schools,<br>one curiosity.</h2>
+            <h2 class="hand hand-12"><span class="ln">Three schools,</span><span class="ln">one curiosity.</span></h2>
             <p>Schooling took me across three places: <a class="ilink" href="https://sesomu.org/" target="_blank" rel="noopener">Sesomu School</a> in Dungargarh from nursery to 2nd, <a class="ilink" href="https://www.instagram.com/lyallpublicschool/" target="_blank" rel="noopener">Lyall Public School</a> through 10th, and <a class="ilink" href="https://rsvschools.com/" target="_blank" rel="noopener">R.S.V. Senior Secondary</a> for 11th and 12th. By the time I finished in 2021, I cared more about how the machine in front of me worked than about the marks for describing it.</p>
             <div class="tags"><a href="https://sesomu.org/" target="_blank" rel="noopener">Sesomu School</a><a href="https://www.instagram.com/lyallpublicschool/" target="_blank" rel="noopener">Lyall Public School</a><a href="https://rsvschools.com/" target="_blank" rel="noopener">R.S.V. Sr. Sec. School</a><span>Class of 2021</span></div>
           </div>
@@ -275,7 +356,7 @@
         <section class="hpanel">
           <div class="panel-inner">
             <div class="eyebrow">2019 · Age 16</div>
-            <h2>First lines of code.</h2>
+            <h2 class="hand hand-16"><span class="ln">First lines of code.</span></h2>
             <p>At sixteen I wrote my <a class="ilink" href="https://github.com/SurajBhari/vip_manager" target="_blank" rel="noopener">first lines of <em>Python</em></a>: small scripts to automate things that only took a couple of minutes by hand. Spending an hour to save two minutes made no sense and complete sense at the same time, and I've been doing it ever since.</p>
             <div class="tags"><span>Python</span><span>Automation</span><span>Self-taught</span></div>
           </div>
@@ -284,7 +365,7 @@
         <section class="hpanel">
           <div class="panel-inner">
             <div class="eyebrow">2021-2025 · GEHU, Dehradun</div>
-            <h2>B.Tech, and a product.</h2>
+            <h2 class="hand hand-20"><span class="ln">B.Tech, and a product.</span></h2>
             <p>I studied Computer Science at <a class="ilink" href="https://gehu.ac.in/" target="_blank" rel="noopener">Graphic Era Hill University</a>. At the end of my first year I shipped <em>StreamSnip</em>, one chat command that lets a streamer's viewers clip a live moment. It's now used by more than 18,000 people.</p>
             <div class="tags"><span>B.Tech Computer Science</span><span>StreamSnip launched · 2022</span><span>Flask · JS · AWS</span></div>
           </div>
@@ -292,8 +373,8 @@
 
         <section class="hpanel">
           <div class="panel-inner">
-            <div class="eyebrow">Now · 2025</div>
-            <h2>Software engineer<br>&amp; maker.</h2>
+            <div class="eyebrow">2025 · Age 22</div>
+            <h2 class="hand hand-22"><span class="ln">Software engineer</span><span class="ln">&amp; maker.</span></h2>
             <p>Today I build practical tools end-to-end: scrape the data, wrap it in a Flask backend, put an extension or overlay on top, and host it on my own hardware. Most of it lives around live streaming, YouTube and self-hosting. <em>Sixty-four public repositories, nearly all built to fix something that was annoying me at the time.</em></p>
             <div class="tags"><span>64 repositories</span><span>StreamSnip ecosystem</span><span>Self-hosted</span><span>Streamers &amp; gamers</span></div>
           </div>
@@ -301,10 +382,17 @@
 
         <section class="hpanel">
           <div class="panel-inner">
-            <div class="eyebrow">Next · 2026</div>
-            <h2>An MBA,<br>and what's next.</h2>
-            <p>This year I start an MBA at <em>Chandigarh University</em>, turning the same build-it-myself habit toward the business side of products, not just the code that runs them.</p>
+            <div class="eyebrow">Now · 2026</div>
+            <h2 class="hand hand-22"><span class="ln">An MBA,</span><span class="ln">and what's next.</span></h2>
+            <p>This year I started an MBA at <em>Chandigarh University</em>, turning the same build-it-myself habit toward the business side of products, not just the code that runs them.</p>
             <div class="tags"><span>MBA · Chandigarh University</span><span>Building, still</span></div>
+            <div class="live" id="live" hidden>
+              <div class="live-k"><span class="live-dot" aria-hidden="true"></span>RIGHT NOW · STREAMSNIP</div>
+              <div class="live-row">
+                <div class="live-n"><span class="odo" id="liveOdo"></span></div>
+                <div class="live-cap">moments clipped by viewers in the last 24 hours.<br><span id="liveLast"></span></div>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -314,8 +402,24 @@
       <div class="ground" id="ground"></div>
 
       <!-- foreground walker (fixed, grows + walks with progress) -->
+      <div class="shadow" aria-hidden="true">
+        <canvas id="shadowCanvas" width="290" height="315"></canvas>
+      </div>
       <div class="walker">
         <canvas id="figCanvas" width="290" height="315"></canvas>
+      </div>
+
+      <!-- !clip: StreamSnip's chat command, pointed at this page -->
+      <form class="chat" id="chat" autocomplete="off">
+        <input id="chatInput" type="text" maxlength="90" placeholder="!clip your note" aria-label="Clip this moment: type !clip and an optional note" spellcheck="false">
+        <button type="submit">!CLIP</button>
+      </form>
+      <div class="clip-toast" id="clipToast" role="status" aria-live="polite">
+        <button class="ct-x" type="button" aria-label="Close">×</button>
+        <div class="ct-k"></div>
+        <div class="ct-title"></div>
+        <div class="ct-note"></div>
+        <div class="ct-row"><span class="ct-link"></span><button class="ct-copy" type="button">COPY LINK</button></div>
       </div>
 
     </div>
@@ -521,6 +625,83 @@
       ctx.drawImage(im, 0, 0, canvas.width, canvas.height);
       curFrame = idx;
       if (!revealed) { revealed = true; walker.classList.add('lit'); } // key in + run the 2s blur-to-focus
+      drawShadow(idx);
+    }
+  }
+
+  // ---- the shadow: whatever his age, the shadow on the wall is already the grown man ----
+  // Silhouettes (uploads/shadow/a209..a225) cover one step of the adult's walk. SHADOW_PHASE maps
+  // every frame to the adult silhouette at the same point of the step (measured offline from the
+  // gap between the feet), so the shadow walks in step with the child. One base-36 char per frame.
+  var SHADOW_PHASE = '00000000000000000000000000000000000000000000000000001345789acdeg0134678abdeg012345678abcdefg01234567889abcdefg012345678abcdefg01245678abcdfg0235689bcef01245678abcdfg01245678abcdfg01245678abcdfg012356789abcefg0123456789';
+  var shadowCanvas = document.getElementById('shadowCanvas'), sctx = shadowCanvas.getContext('2d');
+  var shadowImgs = {}, curShadow = -1, WALK_FROM = 66;      // frame 66 = the toddler at the start of the journey
+  function preloadShadows() { for (var a = 209; a <= 225; a++) { var im = new Image(); im.src = 'uploads/shadow/a' + a + '.webp'; shadowImgs[a] = im; im.onload = function () { if (curFrame > 0) { curShadow = -1; drawShadow(curFrame); } }; } }
+  function drawShadow(idx) {
+    var a = 209 + parseInt(SHADOW_PHASE.charAt(idx - 1) || '0', 36), im = shadowImgs[a];
+    if (a !== curShadow && im && im.complete && im.naturalWidth) {
+      sctx.clearRect(0, 0, shadowCanvas.width, shadowCanvas.height);
+      sctx.drawImage(im, 0, 0, shadowCanvas.width, shadowCanvas.height);
+      curShadow = a;
+    }
+    // far behind him (on the wall) while he's small; it closes in as he grows, and by 2026 he has caught up
+    var k = clamp01((idx - WALK_FROM) / (MAX_FRAME - WALK_FROM));
+    var w = shadowCanvas.offsetWidth;
+    shadowCanvas.style.transform = 'translateX(' + (-lerp(0.42, 0.13, k) * w) + 'px) scale(' + lerp(1.04, 1, k) + ')';
+    shadowCanvas.style.opacity = curShadow > 0 ? lerp(0.15, 0.1, k) : 0;
+  }
+
+  // ---- footprints: he leaves a trail, and the feet that made it grow with him ----
+  // Sizes follow real proportions (cm) scaled so the adult foot matches the drawn adult;
+  // the child's prints are a child's, even though the sketch draws him large.
+  var printsEl = document.getElementById('prints'), prints = [], printsShown = 0, maxWalk = 0, footX = 0;
+  var AGES = [1, 3, 6, 10, 13, 16, 19, 23];
+  var FOOT_CM = [12, 14.5, 17.5, 21, 24, 26.5, 27, 27];
+  var HEIGHT_CM = [76, 95, 116, 138, 156, 170, 175, 176];
+  function byAge(tbl, age) {
+    if (age <= AGES[0]) return tbl[0];
+    for (var i = 1; i < AGES.length; i++) if (age <= AGES[i]) return lerp(tbl[i - 1], tbl[i], (age - AGES[i - 1]) / (AGES[i] - AGES[i - 1]));
+    return tbl[tbl.length - 1];
+  }
+  function buildPrints() {
+    printsEl.innerHTML = ''; prints = []; printsShown = 0;
+    var H = walker.offsetHeight, W = canvas.offsetWidth;
+    var pxPerCm = H * (264 / 315) / 176;                       // the drawn adult is ~264 of the 315px frame
+    footX = walker.offsetLeft + W * (0.48 - 0.5);              // feet sit at ~48% across the frame
+    var ground = stage.clientHeight - (walker.offsetTop + H * 0.905);   // feet baseline, 90.5% down the frame
+    var x = footX, side = 0, html = '';
+    while (x <= footX + maxX) {
+      var age = tableAt((x - footX) / maxX, SECTION_YEAR) - 2003;
+      if (age < 1) { x += 6; continue; }                       // not walking yet
+      var L = byAge(FOOT_CM, age) * pxPerCm, h = L * 0.34;
+      var y = ground - h / 2 + (side ? 3 : -2);                // the far foot lands a touch higher (further away)
+      html += '<span class="print' + (side ? ' far' : '') + '" style="left:' + (x - L / 2).toFixed(1) + 'px;bottom:' + y.toFixed(1) +
+        'px;width:' + L.toFixed(1) + 'px;height:' + h.toFixed(1) + 'px"><svg viewBox="0 0 30 12" preserveAspectRatio="none"><use href="#' +
+        (age < 5.5 ? 'fp-bare' : 'fp-shoe') + '"/></svg></span>';
+      prints.push(x);
+      side ^= 1;
+      x += byAge(HEIGHT_CM, age) * 0.41 * pxPerCm;             // a step is ~0.41x body height
+    }
+    printsEl.innerHTML = html;
+  }
+  // prints appear as his feet pass them, and stay: walk back and you walk back over your own trail
+  function renderPrints() {
+    if (p > maxWalk) maxWalk = p;
+    var reach = footX + maxWalk * maxX, n = printsShown, els = printsEl.children;
+    while (n < prints.length && prints[n] <= reach) { els[n].classList.add('on'); n++; }
+    printsShown = n;
+  }
+
+  // ---- the titles write themselves on, line by line, as you walk into a chapter ----
+  var handLines = panels.map(function (pn) { return [].slice.call(pn.querySelectorAll('.hand .ln')); });
+  function renderWriting(i, d, ahead) {
+    var lines = handLines[i];
+    if (!lines.length) return;
+    var w = REDUCE || !ahead ? 1 : clamp01((0.6 - d) / 0.45);  // already written once you're in it or past it
+    for (var j = 0; j < lines.length; j++) {
+      var x = clamp01(w * lines.length - j) * 112 - 6;        // pen position, % across the line (soft edge either side)
+      var m = x >= 106 ? 'none' : 'linear-gradient(90deg,#000 ' + (x - 6) + '%,transparent ' + x + '%)';
+      lines[j].style.webkitMaskImage = m; lines[j].style.maskImage = m;
     }
   }
 
@@ -542,6 +723,7 @@
     for (var i = 0; i < N; i++) panels[i].style.width = vw + 'px';
     maxX = (N - 1) * vw || 1;
     journeyH.style.height = (maxX + window.innerHeight) + 'px';
+    buildPrints();
   }
 
   // horizontal progress = how far we've scrolled through the (pinned) journey
@@ -564,7 +746,9 @@
       var inner = panels[i].firstElementChild;
       inner.style.opacity = op;
       inner.style.transform = REDUCE ? 'none' : 'translateY(' + ((1 - op) * -16) + 'px)';
+      renderWriting(i, d, p < i * step);
     }
+    renderPrints();
 
     // live year / age ticker
     var yearF = tableAt(p, SECTION_YEAR), ageF = yearF - 2003;
@@ -587,13 +771,14 @@
   }
 
   function onScroll() { target = compute(); }
-  function onResize() { measure(); onScroll(); }
+  function onResize() { measure(); onScroll(); drawMarks(); }
 
   // magnetic snap state (detected in the rAF loop so Lenis's micro-scroll tail
   // near rest doesn't keep deferring it). lenisInst is set once Lenis starts.
   var lenisInst = null, snapping = false, snapLastSY = -1, snapStable = 0, touching = false, lastInput = 0;
   var lastDir = 0;        // +1 heading forward (down / left-swipe), -1 heading back; biases the snap
   var glideUntil = 0;     // while a swipe glide is running the magnet stays out of the way
+  var snapHold = false;   // after jumping to a clip (which can sit between chapters) the magnet waits for the user's own input
 
   function journeyTop() { return journeyH.getBoundingClientRect().top + window.scrollY; }
   function clampPane(i) { return i < 0 ? 0 : i > N - 1 ? N - 1 : i; }
@@ -634,7 +819,7 @@
   }
   // fresh user input cancels a snap and starts a grace period, so you can always
   // pull off a pane (the magnet won't grab again until you stop feeding input).
-  function cancelSnap() { snapping = false; snapStable = 0; glideUntil = 0; lastInput = performance.now(); }
+  function cancelSnap() { snapping = false; snapStable = 0; glideUntil = 0; snapHold = false; lastInput = performance.now(); }
 
   // ---- carousel swipe: a horizontal finger drag on the journey moves it sideways, 1:1 ----
   // Lots of people treat the journey like a carousel and swipe left instead of up.
@@ -708,7 +893,8 @@
     var sy = window.scrollY, now = performance.now();
     // remember which way the user was travelling (ignoring our own snap / glide motion)
     if (!snapping && now > glideUntil && snapLastSY >= 0 && Math.abs(sy - snapLastSY) >= 1) lastDir = sy > snapLastSY ? 1 : -1;
-    if (lenisInst && !snapping && !touching && now > glideUntil && now - lastInput > 450) {
+    renderLive(now);
+    if (lenisInst && !snapping && !snapHold && !touching && now > glideUntil && now - lastInput > 450) {
       if (Math.abs(sy - snapLastSY) < 3) {
         if (snapStable < 5) snapStable++;
         if (snapStable >= 2) snapToNearest();   // keep checking while slow so the creep into the zone is caught
@@ -782,7 +968,147 @@
     }
   }
 
+  // ---- !clip: StreamSnip's chat command, with this page as the stream ----
+  // Typing `!clip <note>` (or pressing the button) clips the current moment of the journey:
+  // a link that reopens the page at exactly that point, plus a marker on the top bar, the way
+  // the StreamSnip extension marks clips on a YouTube scrubber. Clips are kept in localStorage.
+  var scrub = document.getElementById('scrub');
+  var chatForm = document.getElementById('chat');
+  var chatInput = document.getElementById('chatInput');
+  var toast = document.getElementById('clipToast');
+  var copyBtn = toast.querySelector('.ct-copy');
+  var myClips = [], sharedClip = null, toastTimer = 0;
+  try { myClips = JSON.parse(localStorage.getItem('clips') || '[]').filter(function (c) { return c && c.p >= 0 && c.p <= 1; }); } catch (e) {}
+
+  function inJourney() { var rel = window.scrollY - journeyTop(); return rel >= -2 && rel <= maxX + 2; }
+  function clipInfo(c) {
+    var year = Math.round(tableAt(c.p, SECTION_YEAR)), age = year - 2003;
+    var h = panels[clampPane(Math.round(c.p * (N - 1)))].querySelector('h1,h2');
+    return { k: year + (age >= 1 ? ' · AGE ' + age : ' · BORN'), title: h.innerText.replace(/\s+/g, ' ').trim() };
+  }
+  function clipUrl(c) {
+    var q = 'c=' + c.p.toFixed(3) + (c.m ? '&m=' + encodeURIComponent(c.m) : '');
+    return location.origin + location.pathname + '#' + q;
+  }
+  function readHashClip() {
+    var q = new URLSearchParams(location.hash.slice(1)), v = parseFloat(q.get('c'));
+    if (!(v >= 0 && v <= 1)) return null;
+    return { p: v, m: (q.get('m') || '').trim().slice(0, 80) };
+  }
+
+  function hideToast() { toast.classList.remove('show'); }
+  function showToast(c, label) {
+    var info = clipInfo(c), url = clipUrl(c), note = toast.querySelector('.ct-note');
+    toast.querySelector('.ct-k').textContent = label + ' · ' + info.k;
+    toast.querySelector('.ct-title').textContent = info.title;
+    note.textContent = c.m ? '“' + c.m + '”' : '';
+    note.hidden = !c.m;
+    toast.querySelector('.ct-link').textContent = url.replace(/^https?:\/\//, '');
+    copyBtn.textContent = 'COPY LINK';
+    copyBtn.onclick = function () {
+      navigator.clipboard.writeText(url).then(function () { copyBtn.textContent = 'COPIED ✓'; }, function () {
+        var r = document.createRange(); r.selectNodeContents(toast.querySelector('.ct-link'));
+        var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+      });
+    };
+    toast.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, 10000);
+  }
+  toast.querySelector('.ct-x').addEventListener('click', hideToast);
+  toast.addEventListener('mouseenter', function () { clearTimeout(toastTimer); });
+  toast.addEventListener('mouseleave', function () { clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, 4000); });
+
+  function seekClip(c, duration) {
+    snapHold = true;
+    scrollToY(journeyTop() + c.p * maxX, duration, easeInOutSine);
+  }
+  function drawMarks() {
+    [].slice.call(scrub.querySelectorAll('.scrub-mark')).forEach(function (m) { m.parentNode.removeChild(m); });
+    var docScroll = (document.documentElement.scrollHeight - window.innerHeight) || 1, jTop = journeyTop();
+    var all = sharedClip ? myClips.concat([sharedClip]) : myClips;
+    all.forEach(function (c) {
+      var info = clipInfo(c), shared = c === sharedClip;
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'scrub-mark' + (shared ? ' shared' : '');
+      b.style.left = (clamp01((jTop + c.p * maxX) / docScroll) * 100) + '%';
+      b.title = info.k + ' · ' + info.title + (c.m ? ' · “' + c.m + '”' : '');
+      b.setAttribute('aria-label', 'Jump to clip: ' + b.title);
+      b.addEventListener('click', function () { seekClip(c, 1.4); showToast(c, shared ? 'SHARED CLIP' : 'YOUR CLIP'); });
+      scrub.appendChild(b);
+    });
+  }
+  function makeClip(note) {
+    var c = { p: Math.round(clamp01(target) * 1000) / 1000, m: note.slice(0, 80) };
+    myClips.push(c);
+    if (myClips.length > 30) myClips.shift();
+    try { localStorage.setItem('clips', JSON.stringify(myClips)); } catch (e) {}
+    drawMarks();
+    showToast(c, 'CLIPPED');
+  }
+
+  chatForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    // like the real command, "!clip" is optional noise: everything after it is the clip's note
+    makeClip(chatInput.value.trim().replace(/^!clip\b\s*/i, ''));
+    chatInput.value = '';
+    chatInput.blur();
+  });
+  // start typing "!" anywhere in the journey and it lands in the chat box, as in a live chat
+  window.addEventListener('keydown', function (e) {
+    if (e.key !== '!' || e.ctrlKey || e.metaKey || e.altKey) return;
+    var a = document.activeElement;
+    if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
+    if (!chatInput.offsetParent || !inJourney()) return;
+    e.preventDefault();
+    chatInput.focus();
+    chatInput.value = '!';
+  });
+  window.addEventListener('keydown', function (e) { if (e.key === 'Escape') hideToast(); });
+
+  // ---- live: StreamSnip's real rolling 24h clip count, on the same odometer as the year ----
+  var liveEl = document.getElementById('live'), liveOdoEl = document.getElementById('liveOdo');
+  var liveLast = document.getElementById('liveLast');
+  var liveReels = null, liveDigits = 0, liveShown = 0, liveFrom = 0, liveTo = 0, liveT0 = 0;
+  var liveStarted = false, liveAt = 0, liveGame = '';
+  function pollLive() {
+    if (document.hidden) return;
+    fetch('https://streamsnip.com/mini_stats', { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (!d || typeof d.today_count !== 'number') return;
+        var digits = String(d.today_count).length;
+        if (digits !== liveDigits) { liveReels = buildOdo(liveOdoEl, digits); liveDigits = digits; setOdo(liveReels, liveShown); }
+        liveFrom = liveShown; liveTo = d.today_count; liveT0 = performance.now();
+        if (d.last_clip && d.last_clip.time) {
+          liveAt = Date.parse(d.last_clip.time) || 0;
+          liveGame = d.last_clip.game_info && d.last_clip.game_info !== 'None' ? String(d.last_clip.game_info) : '';
+        }
+        tickLast();
+        liveEl.hidden = false;
+      })
+      .catch(function () {}); // offline / blocked: the chapter just reads without the live block
+  }
+  // the count rolls up from zero the first time the "Now" chapter comes into view, then rolls between polls
+  function renderLive(now) {
+    if (!liveReels) return;
+    if (!liveStarted) {
+      if (p < 1 - 0.5 / (N - 1)) return;
+      liveStarted = true; liveT0 = now;
+    }
+    var t = REDUCE ? 1 : clamp01((now - liveT0) / (liveFrom === 0 ? 2400 : 1200));
+    liveShown = lerp(liveFrom, liveTo, easeOutCubic(t));
+    setOdo(liveReels, liveShown);
+  }
+  function tickLast() {
+    if (!liveAt) return;
+    var s = Math.max(0, Math.round((Date.now() - liveAt) / 1000));
+    var ago = s < 60 ? s + 's' : s < 3600 ? Math.floor(s / 60) + 'm' : Math.floor(s / 3600) + 'h';
+    liveLast.textContent = 'Latest: ' + ago + ' ago' + (liveGame ? ', in a ' + liveGame + ' stream.' : '.');
+  }
+
   preloadFrames();
+  preloadShadows();
   var firstFrame = Math.round(SECTION_VT[0] * FPS) + 1;
   if (imgs[firstFrame]) imgs[firstFrame].addEventListener('load', function () { drawFrame(curFrame < 1 ? firstFrame : curFrame); });
 
@@ -794,6 +1120,20 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { measure(); onScroll(); });
   onScroll();
   startLenis();
+  // opened from a shared clip link: rewind/fast-forward the life to that exact moment
+  sharedClip = readHashClip();
+  if (sharedClip) {
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    seekClip(sharedClip, 0);
+    showToast(sharedClip, 'SHARED CLIP');
+  }
+  drawMarks();
+  setTimeout(drawMarks, 120);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawMarks);
+  pollLive();
+  setInterval(pollLive, 30000);   // the server caches /mini_stats for 30s
+  setInterval(tickLast, 1000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) pollLive(); });
   startSwipe();
   startReveals();
   startWordCycle();
