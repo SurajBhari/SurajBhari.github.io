@@ -99,6 +99,8 @@
   /* accessibility: collapse looping + reveal motion when the user asks for less */
   @media (prefers-reduced-motion: reduce){
     .cue-row .arrow{animation:none !important;}
+    html.ready .track > .hpanel:first-child .panel-inner > *{animation:none !important;}
+    .ground,.hud,.plane{transition:none !important;}
     .live-dot{animation:none !important;}
     .reveal{opacity:1 !important;transform:none !important;transition:none !important;}
     /* the sketch blur-to-focus reveal always runs, even under reduced motion */
@@ -158,6 +160,39 @@
   .live-n{flex:none;font-size:clamp(34px,3.4vw,52px);line-height:1;letter-spacing:-0.02em;}
   .live-cap{font-size:12px;line-height:1.6;opacity:.75;max-width:34ch;}
 
+  /* ===== the paper grows up too: each chapter sits on the paper a kid that age writes on =====
+     four-line copy at 6, a ruled notebook at school, graph paper at 16, a dot-grid engineering
+     notebook at college, an editor's gutter as an engineer, a ledger for the MBA. The lines rule themselves in (left to right, --w) as you
+     walk into a chapter and crossfade with it (--op); both are set from the scroll loop. */
+  .hpanel{--ml:clamp(24px,8vw,150px);--w:1;--op:1;}
+  .hpanel[class*="paper-"]::before{content:'';position:absolute;inset:0;pointer-events:none;opacity:var(--op);
+    -webkit-mask-image:linear-gradient(90deg,#000 calc(var(--w) * 125% - 25%),transparent calc(var(--w) * 125%)),linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);
+    -webkit-mask-composite:source-in;
+    mask-image:linear-gradient(90deg,#000 calc(var(--w) * 125% - 25%),transparent calc(var(--w) * 125%)),linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);
+    mask-composite:intersect;}
+  .paper-four::before{background:
+    linear-gradient(90deg,transparent calc(var(--ml) - 22px),rgba(21,18,12,.14) calc(var(--ml) - 22px),rgba(21,18,12,.14) calc(var(--ml) - 21px),transparent calc(var(--ml) - 21px)),
+    repeating-linear-gradient(180deg,transparent 0 17px,rgba(21,18,12,.07) 17px 18px,transparent 18px 27px,rgba(21,18,12,.11) 27px 28px,transparent 28px 37px,rgba(21,18,12,.11) 37px 38px,transparent 38px 47px,rgba(21,18,12,.07) 47px 48px,transparent 48px 66px);}
+  .paper-ruled::before{background:
+    linear-gradient(90deg,transparent calc(var(--ml) - 24px),rgba(21,18,12,.13) calc(var(--ml) - 24px),rgba(21,18,12,.13) calc(var(--ml) - 23px),transparent calc(var(--ml) - 23px),transparent calc(var(--ml) - 20px),rgba(21,18,12,.13) calc(var(--ml) - 20px),rgba(21,18,12,.13) calc(var(--ml) - 19px),transparent calc(var(--ml) - 19px)),
+    repeating-linear-gradient(180deg,transparent 0 33px,rgba(21,18,12,.08) 33px 34px);}
+  .paper-graph::before{background:
+    linear-gradient(90deg,rgba(21,18,12,.075) 1px,transparent 1px) 0 0/80px 80px,
+    linear-gradient(180deg,rgba(21,18,12,.075) 1px,transparent 1px) 0 0/80px 80px,
+    linear-gradient(90deg,rgba(21,18,12,.035) 1px,transparent 1px) 0 0/16px 16px,
+    linear-gradient(180deg,rgba(21,18,12,.035) 1px,transparent 1px) 0 0/16px 16px;}
+  .paper-dots::before{background:radial-gradient(circle,rgba(21,18,12,.12) 1px,transparent 1.5px) 0 0/26px 26px;}
+
+  .paper-code::before{background:
+    url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2240%22%20height%3D%221232%22%20font-family%3D%22ui-monospace%2CMenlo%2CConsolas%2Cmonospace%22%20font-size%3D%2211%22%20fill%3D%22rgb%2821%2C18%2C12%29%22%20fill-opacity%3D%22.22%22%20text-anchor%3D%22end%22%3E%3Ctext%20x%3D%2234%22%20y%3D%2219%22%3E1%3C%2Ftext%3E%3Ctext%20x%3D%2234%22%20y%3D%2247%22%3E2%3C%2Ftext%3E%3Ctext%20x%3D%2234%22%20y%3D%2275%22%3E3%3C%2Ftext%3E%3Ctext%20x%3D%2234%22%20y%3D%22103%22%3E4%3C%2Ftext%3E%3Ctext%20x%3D%2234%22%20y%3D%22131%22%3E5%3C%2Ftext%3E%3Ctext%20x%3D%2234%22%20y%3D%22159%22%3E6%3C%2Ftext%3E%3Ctext%20x%3D%2234%22%20y%3D%22187%22%3E7%3C%2Ftext%3E%3Ctext%20x%3D%2234%22%20y%3D%22215%22%3E8%3C%2Ftext%3E%3Ctext%20x%3D%2234%22%20y%3D%22243%22%3E9%3C%2Ftext%3E%3Ctext%20x%3D%2234%22%20y%3D%22271%22%3E10%3C%2Ftext%3E%3Ctext%20x%3D%2234%22%20y%3D%22299%22%3E11%3C%2Ftext%3E%3Ctext%20x%3D%2234%22%20y%3D%22327%22%3E12%3C%2Ftext%3E%3Ctext%20x%3D%2234%22%20y%3D%22355%22%3E13%3C%2Ftext%3E%3Ctext%20x%3D%2234%22%20y%3D%22383%22%3E14%3C%2Ftext%3E%3Ctext%20x%3D%2234%22%20y%3D%22411%22%3E15%3C%2Ftext%3E%3Ctext%20x%3D%2234%22%20y%3D%22439%22%3E16%3C%2Ftext%3E%3Ctext%20x%3D%2234%22%20y%3D%22467%22%3E17%3C%2Ftext%3E%3Ctext%20x%3D%2234%22%20y%3D%22495%22%3E18%3C%2Ftext%3E%3Ctext%20x%3D%2234%22%20y%3D%22523%22%3E19%3C%2Ftext%3E%3Ctext%20x%3D%2234%22%20y%3D%22551%22%3E20%3C%2Ftext%3E%3Ctext%20x%3D%2234%22%20y%3D%22579%22%3E21%3C%2Ftext%3E%3Ctext%20x%3D%2234%22%20y%3D%22607%22%3E22%3C%2Ftext%3E%3Ctext%20x%3D%2234%22%20y%3D%22635%22%3E23%3C%2Ftext%3E%3Ctext%20x%3D%2234%22%20y%3D%22663%22%3E24%3C%2Ftext%3E%3Ctext%20x%3D%2234%22%20y%3D%22691%22%3E25%3C%2Ftext%3E%3Ctext%20x%3D%2234%22%20y%3D%22719%22%3E26%3C%2Ftext%3E%3Ctext%20x%3D%2234%22%20y%3D%22747%22%3E27%3C%2Ftext%3E%3Ctext%20x%3D%2234%22%20y%3D%22775%22%3E28%3C%2Ftext%3E%3Ctext%20x%3D%2234%22%20y%3D%22803%22%3E29%3C%2Ftext%3E%3Ctext%20x%3D%2234%22%20y%3D%22831%22%3E30%3C%2Ftext%3E%3Ctext%20x%3D%2234%22%20y%3D%22859%22%3E31%3C%2Ftext%3E%3Ctext%20x%3D%2234%22%20y%3D%22887%22%3E32%3C%2Ftext%3E%3Ctext%20x%3D%2234%22%20y%3D%22915%22%3E33%3C%2Ftext%3E%3Ctext%20x%3D%2234%22%20y%3D%22943%22%3E34%3C%2Ftext%3E%3Ctext%20x%3D%2234%22%20y%3D%22971%22%3E35%3C%2Ftext%3E%3Ctext%20x%3D%2234%22%20y%3D%22999%22%3E36%3C%2Ftext%3E%3Ctext%20x%3D%2234%22%20y%3D%221027%22%3E37%3C%2Ftext%3E%3Ctext%20x%3D%2234%22%20y%3D%221055%22%3E38%3C%2Ftext%3E%3Ctext%20x%3D%2234%22%20y%3D%221083%22%3E39%3C%2Ftext%3E%3Ctext%20x%3D%2234%22%20y%3D%221111%22%3E40%3C%2Ftext%3E%3Ctext%20x%3D%2234%22%20y%3D%221139%22%3E41%3C%2Ftext%3E%3Ctext%20x%3D%2234%22%20y%3D%221167%22%3E42%3C%2Ftext%3E%3Ctext%20x%3D%2234%22%20y%3D%221195%22%3E43%3C%2Ftext%3E%3Ctext%20x%3D%2234%22%20y%3D%221223%22%3E44%3C%2Ftext%3E%3C%2Fsvg%3E") calc(var(--ml) - 66px) 0/40px 1232px no-repeat,
+    linear-gradient(90deg,transparent calc(var(--ml) - 20px),rgba(21,18,12,.1) calc(var(--ml) - 20px),rgba(21,18,12,.1) calc(var(--ml) - 19px),transparent calc(var(--ml) - 19px)),
+    repeating-linear-gradient(180deg,transparent 0 27px,rgba(21,18,12,.045) 27px 28px);}
+  .paper-ledger::before{background:
+    linear-gradient(180deg,transparent 104px,rgba(21,18,12,.14) 104px 105px,transparent 105px 108px,rgba(21,18,12,.14) 108px 109px,transparent 109px) no-repeat,
+    linear-gradient(90deg,transparent 66%,rgba(21,18,12,.09) 66%,rgba(21,18,12,.09) calc(66% + 1px),transparent calc(66% + 1px),transparent 78%,rgba(21,18,12,.09) 78%,rgba(21,18,12,.09) calc(78% + 1px),transparent calc(78% + 1px),transparent 90%,rgba(21,18,12,.09) 90%,rgba(21,18,12,.09) calc(90% + 1px),transparent calc(90% + 1px)),
+    linear-gradient(90deg,transparent calc(var(--ml) - 22px),rgba(21,18,12,.13) calc(var(--ml) - 22px),rgba(21,18,12,.13) calc(var(--ml) - 21px),transparent calc(var(--ml) - 21px)),
+    repeating-linear-gradient(180deg,transparent 0 31px,rgba(21,18,12,.065) 31px 32px);}
+
   /* ground + foreground walker */
   .ground{position:absolute;left:0;right:0;bottom:0;height:13px;z-index:3;
     background:repeating-linear-gradient(90deg,rgba(21,18,12,.34) 0 2px,transparent 2px 48px);
@@ -171,6 +206,24 @@
   @keyframes sketchFocus{from{filter:blur(60px);}to{filter:blur(0);}}
   .walker.lit canvas{filter:url(#lumakey);}
   .walker.lit{animation:sketchFocus 1s linear;}
+
+  /* ===== first load: a blank page, then the scene arrives in order =====
+     ground draws across, the intro rises line by line, the year fades in, then the
+     figure focuses in (drawFrame waits for that) and the plane glides in last */
+  html.loading .track,html.loading .hud,html.loading .theme-toggle,html.loading .plane{opacity:0;}
+  html.loading .ground{transform:scaleX(0);}
+  .ground{transform-origin:0 50%;transition:transform 1.3s cubic-bezier(.65,0,.35,1);}
+  .hud{transition:opacity 1s ease .55s;}
+  .track{transition:opacity .6s ease;}
+  @keyframes riseIn{from{opacity:0;transform:translateY(18px);}}   /* no 'to': lands on each line's own opacity */
+  html.ready .track > .hpanel:first-child .panel-inner > *{animation:riseIn .95s cubic-bezier(.16,1,.3,1) both;}
+  html.ready .track > .hpanel:first-child .panel-inner > :nth-child(1){animation-delay:.2s;}
+  html.ready .track > .hpanel:first-child .panel-inner > :nth-child(2){animation-delay:.38s;}
+  html.ready .track > .hpanel:first-child .panel-inner > :nth-child(3){animation-delay:.52s;}
+  html.ready .track > .hpanel:first-child .panel-inner > :nth-child(4){animation-delay:.66s;}
+
+  /* ===== a 3D paper plane, flown by the scroll: in front of him going right, behind him (and the copy) going left ===== */
+  .plane{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;transition:opacity 1.2s ease 1.7s;}
 
   /* the chapter titles grow up too: each is written in the hand of that age, and writes
      itself on, line by line, as you walk into the chapter. --k evens out each font's size */
@@ -191,6 +244,7 @@
     .readout-age{font-size:10px;margin-top:8px;}
     /* chapter copy: tighter type so text + tags clear the walker at the bottom */
     .panel-inner{left:22px;right:22px;max-width:none;top:max(84px,11vh);}
+    .hpanel{--ml:22px;}
     .panel-inner h1{font-size:clamp(52px,15vw,72px);}
     .panel-inner h2{font-size:clamp(28px,7.6vw,40px);margin-bottom:16px;}
     .panel-inner h2.hand{font-size:calc(clamp(28px,7.6vw,40px) * var(--k,1));}
@@ -238,6 +292,12 @@
     .walker{left:80%;height:62vh;bottom:-3vh;}
   }
 </style>
+<script>
+  // start on a blank page and bring the scene in once fonts + the first frame are ready.
+  // failsafe: never leave the page blank, whatever happens to the main script.
+  document.documentElement.classList.add('loading');
+  setTimeout(function () { var h = document.documentElement; if (h.classList.contains('loading')) { h.classList.remove('loading'); h.classList.add('ready'); } }, 6000);
+</script>
 </head>
 
 <body>
@@ -279,7 +339,7 @@
           </div>
         </section>
 
-        <section class="hpanel">
+        <section class="hpanel paper-four">
           <div class="panel-inner">
             <div class="eyebrow">2009 · Age 6 · Dungargarh</div>
             <h2 class="hand hand-6"><span class="ln">The first screen.</span></h2>
@@ -288,7 +348,7 @@
           </div>
         </section>
 
-        <section class="hpanel">
+        <section class="hpanel paper-ruled">
           <div class="panel-inner">
             <div class="eyebrow">2008-2021 · School</div>
             <h2 class="hand hand-12"><span class="ln">Three schools,</span><span class="ln">one curiosity.</span></h2>
@@ -297,7 +357,7 @@
           </div>
         </section>
 
-        <section class="hpanel">
+        <section class="hpanel paper-graph">
           <div class="panel-inner">
             <div class="eyebrow">2019 · Age 16</div>
             <h2 class="hand hand-16"><span class="ln">First lines of code.</span></h2>
@@ -306,7 +366,7 @@
           </div>
         </section>
 
-        <section class="hpanel">
+        <section class="hpanel paper-dots">
           <div class="panel-inner">
             <div class="eyebrow">2021-2025 · GEHU, Dehradun</div>
             <h2 class="hand hand-20"><span class="ln">B.Tech, and a product.</span></h2>
@@ -315,7 +375,7 @@
           </div>
         </section>
 
-        <section class="hpanel">
+        <section class="hpanel paper-code">
           <div class="panel-inner">
             <div class="eyebrow">2025 · Age 22</div>
             <h2 class="hand hand-22"><span class="ln">Software engineer</span><span class="ln">&amp; maker.</span></h2>
@@ -324,7 +384,7 @@
           </div>
         </section>
 
-        <section class="hpanel">
+        <section class="hpanel paper-ledger">
           <div class="panel-inner">
             <div class="eyebrow">Now · 2026</div>
             <h2 class="hand hand-22"><span class="ln">An MBA,</span><span class="ln">and what's next.</span></h2>
@@ -346,6 +406,8 @@
       <div class="ground" id="ground"></div>
 
       <!-- foreground walker (fixed, grows + walks with progress) -->
+      <canvas class="plane" id="planeBack" aria-hidden="true" style="z-index:1"></canvas>
+      <canvas class="plane" id="plane" aria-hidden="true" style="z-index:5"></canvas>
       <div class="walker">
         <canvas id="figCanvas" width="290" height="315"></canvas>
       </div>
@@ -540,11 +602,13 @@
   // ---- pencil-sketch frame sequence (canvas scrub) ----
   // frames are pre-cropped 290x315 (cut tight around the figure, edges/watermark cleaned).
   var FRAME_COUNT = 240, FPS = 24, MAX_FRAME = 218;
+  var figureReady = false;
   var imgs = new Array(FRAME_COUNT + 1), curFrame = -1, revealed = false;
   function fname(i) { return 'uploads/frames/f' + (i < 10 ? '00' + i : i < 100 ? '0' + i : '' + i) + '.webp'; }
   function preloadFrames() { for (var i = 1; i <= FRAME_COUNT; i++) { var im = new Image(); im.src = fname(i); imgs[i] = im; } }
   function drawFrame(idx) {
     if (idx < 1) idx = 1; if (idx > MAX_FRAME) idx = MAX_FRAME;
+    if (!figureReady) return;                         // held back until the load sequence reaches it
     if (idx === curFrame) return;
     var im = imgs[idx];
     if (im && im.complete && im.naturalWidth) {
@@ -587,6 +651,7 @@
     for (var i = 0; i < N; i++) panels[i].style.width = vw + 'px';
     maxX = (N - 1) * vw || 1;
     journeyH.style.height = (maxX + window.innerHeight) + 'px';
+    if (planeCv) sizePlane();                          // defined further down; runs once that code has
   }
 
   // horizontal progress = how far we've scrolled through the (pinned) journey
@@ -610,6 +675,9 @@
       inner.style.opacity = op;
       inner.style.transform = REDUCE ? 'none' : 'translateY(' + ((1 - op) * -16) + 'px)';
       renderWriting(i, d, p < i * step);
+      // the chapter's paper: rules itself in on approach, fades with the chapter
+      panels[i].style.setProperty('--op', op.toFixed(3));
+      panels[i].style.setProperty('--w', (REDUCE || p >= i * step ? 1 : clamp01((0.75 - d) / 0.6)).toFixed(3));
     }
 
     // live year / age ticker
@@ -752,6 +820,7 @@
     // remember which way the user was travelling (ignoring our own snap / glide motion)
     if (!snapping && now > glideUntil && snapLastSY >= 0 && Math.abs(sy - snapLastSY) >= 1) lastDir = sy > snapLastSY ? 1 : -1;
     renderLive(now);
+    renderPlane(now);
     if (lenisInst && !snapping && !touching && now > glideUntil && now - lastInput > 450) {
       if (Math.abs(sy - snapLastSY) < 3) {
         if (snapStable < 5) snapStable++;
@@ -867,9 +936,167 @@
     liveLast.textContent = 'Latest: ' + ago + ' ago' + (liveGame ? ', in a ' + liveGame + ' stream.' : '.');
   }
 
+  // ---- the paper plane: a real 3D dart, flown along a path by the scroll ----
+  // World space around him: X right, Y up, Z towards the viewer; the camera looks slightly down.
+  // The path starts low, in front and to his left, circles him (left->right in front, right->left
+  // behind), and on the last stretch climbs away into the sky to the top right. The plane always
+  // points along the path (its tangent), banks into the turn, and hovers gently when you stop.
+  // two layers: in front of him (z 5) and behind him and the copy (z 1, cut out by his silhouette)
+  var planeCv = document.getElementById('plane'), pctx = planeCv.getContext('2d'), planeDpr = 1;
+  var planeBackCv = document.getElementById('planeBack'), bctx = planeBackCv.getContext('2d');
+  // laps over the whole journey, chosen so no chapter rests with it hidden behind him and the last
+  // chapter has it on the near side heading right, ready to leave
+  var PLANE_T0 = 1.1 * Math.PI, PLANE_LAPS = 2.325;
+  var TILT = 14 * Math.PI / 180, COS_T = Math.cos(TILT), SIN_T = Math.sin(TILT);
+  // the dart, nose along +x, up +y, right +z: two wings off the spine (N-T) and the folded keel under it
+  var PV = { N: [1, 0, 0], T: [-1, 0, 0], WL: [-0.95, 0.09, -0.72], WR: [-0.95, 0.09, 0.72], KL: [-0.78, -0.3, -0.05], KR: [-0.78, -0.3, 0.05] };
+  var PF = [['N', 'T', 'KL'], ['N', 'T', 'KR'], ['N', 'T', 'WL'], ['N', 'T', 'WR']];
+  var LIGHT = norm3([-0.45, 1, 0.65]);
+  function norm3(v) { var l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; }
+  function cross3(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
+  function smooth(a, b, x) { var t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); }
+  function sizePlane() {
+    planeDpr = Math.min(window.devicePixelRatio || 1, 2);
+    [planeCv, planeBackCv].forEach(function (c) { c.width = Math.round(stage.clientWidth * planeDpr); c.height = Math.round(stage.clientHeight * planeDpr); });
+  }
+  // position at journey progress q (the circle) and exit progress ex (leaving, once you scroll on past
+  // the journey), in px around the walker (R = orbit radius, H = walker height)
+  function planePath(q, R, H, ex) {
+    q = Math.max(0, Math.min(q, 1));
+    var th = PLANE_T0 + 2 * Math.PI * PLANE_LAPS * q;
+    var x = Math.cos(th) * R, z = -Math.sin(th) * R;
+    var y = -H * 0.42 * (1 - smooth(0, 0.16, q));             // takes off from near the ground
+    var e = (ex || 0) * (ex || 0);                            // then away into the sky, top right
+    return [x + (stage.clientWidth * 0.9 - x) * e, y + (H * 1.9 - y) * e, z + (-R * 2.5 - z) * e, e];
+  }
+  // 0 inside the journey, rising to 1 over the first ~55% of a screen scrolled on past it
+  function planeExit() { return clamp01((window.scrollY - journeyTop() - maxX) / (window.innerHeight * 0.55)); }
+  // which way it's flying (follows the scroll direction), how far round it has turned (yaw, 0 or PI
+  // when settled), and how much path it has flown recently on each side (the trail)
+  var planeDir = 1, planeYaw = 0, planeLastQ = -1, planeLastEx = 0, planeLastNow = 0, trailBehind = 0, trailAhead = 0, TRAIL = 0.07;
+  function renderPlane(now) {
+    var W = canvas.offsetWidth, H = walker.offsetHeight, R = W * 0.8, D = R * 5;
+    var ox = walker.offsetLeft + W * (0.48 - 0.5), oy = walker.offsetTop + H * 0.36;
+    var q = p, ex = REDUCE ? 0 : planeExit(), P = planePath(q, R, H, ex), e = P[3];
+    var bob = REDUCE ? 0 : Math.sin(now * 0.0016) * H * 0.012;
+    P[1] += bob;
+    var dt = planeLastNow ? Math.min(now - planeLastNow, 50) : 16; planeLastNow = now;
+    var dq = planeLastQ < 0 ? 0 : q - planeLastQ, dex = ex - planeLastEx; planeLastQ = q; planeLastEx = ex;
+    if (Math.abs(dq + dex) > 1e-5) planeDir = dq + dex > 0 ? 1 : -1;   // leaving counts as forward, coming back as back
+    // the trail is where it has actually been: flying forward lays it down behind on the path,
+    // flying back eats that and lays it down on the other side
+    if (dq > 0) { trailBehind = Math.min(TRAIL, trailBehind + dq); trailAhead = Math.max(0, trailAhead - dq); }
+    else if (dq < 0) { trailAhead = Math.min(TRAIL, trailAhead - dq); trailBehind = Math.max(0, trailBehind + dq); }
+    trailBehind = Math.min(trailBehind, q);
+    // turn round smoothly (about half a second) when the scroll reverses
+    var yawTarget = planeDir > 0 ? 0 : Math.PI;
+    planeYaw += (yawTarget - planeYaw) * (REDUCE ? 1 : 1 - Math.pow(0.0001, dt / 1000 * 2));
+    // heading: along the circle, blending into the climb-out direction as it leaves
+    var A = planePath(q - 0.002, R, H, ex), B = planePath(q + 0.002, R, H, ex);
+    var Ae = planePath(q, R, H, Math.max(0, ex - 0.01)), Be = planePath(q, R, H, Math.min(1, ex + 0.01));
+    var wo = norm3([B[0] - A[0], B[1] - A[1], B[2] - A[2]]), we = norm3([Be[0] - Ae[0], Be[1] - Ae[1], Be[2] - Ae[2] + 1e-6]);
+    var bl = smooth(0, 0.35, ex);
+    var f0 = [wo[0] * (1 - bl) + we[0] * bl, wo[1] * (1 - bl) + we[1] * bl, wo[2] * (1 - bl) + we[2] * bl];
+    // yaw the path tangent about the vertical; pitch flips with it, so going back it climbs/dives the right way
+    var cy = Math.cos(planeYaw), sy = Math.sin(planeYaw);
+    var f = norm3([f0[0] * cy - f0[2] * sy, f0[1] * cy, f0[0] * sy + f0[2] * cy]);
+    var r = norm3(cross3(f, [0, 1, 0])), u = cross3(r, f);
+    var roll = (22 * (1 - e) * cy + (REDUCE ? 0 : Math.sin(now * 0.0011) * 3)) * Math.PI / 180;   // banked into the turn (the other way when flying back), a little wobble
+    var cr = Math.cos(roll), sr = Math.sin(roll);
+    var r2 = [r[0] * cr + u[0] * sr, r[1] * cr + u[1] * sr, r[2] * cr + u[2] * sr];
+    var u2 = [u[0] * cr - r[0] * sr, u[1] * cr - r[1] * sr, u[2] * cr - r[2] * sr];
+    var sc = H * 0.06;
+    // world -> camera (tilted down) -> screen, with perspective
+    function project(w) {
+      var y = w[1] * COS_T - w[2] * SIN_T, z = w[1] * SIN_T + w[2] * COS_T, k = D / (D - z);
+      return [ox + w[0] * k, oy - y * k, z];
+    }
+    var pts = {};
+    for (var key in PV) {
+      var v = PV[key];
+      pts[key] = project([P[0] + (f[0] * v[0] + u2[0] * v[1] + r2[0] * v[2]) * sc,
+                          P[1] + (f[1] * v[0] + u2[1] * v[1] + r2[1] * v[2]) * sc,
+                          P[2] + (f[2] * v[0] + u2[2] * v[1] + r2[2] * v[2]) * sc]);
+    }
+    // light each face from its world normal, then paint back to front
+    var faces = PF.map(function (fc) {
+      var a = pts[fc[0]], b = pts[fc[1]], c = pts[fc[2]];
+      var wn = function (k) { var v = PV[k]; return [f[0] * v[0] + u2[0] * v[1] + r2[0] * v[2], f[1] * v[0] + u2[1] * v[1] + r2[1] * v[2], f[2] * v[0] + u2[2] * v[1] + r2[2] * v[2]]; };
+      var n = norm3(cross3((function (p1, p2) { return [p2[0] - p1[0], p2[1] - p1[1], p2[2] - p1[2]]; })(wn(fc[0]), wn(fc[1])),
+                           (function (p1, p2) { return [p2[0] - p1[0], p2[1] - p1[1], p2[2] - p1[2]]; })(wn(fc[0]), wn(fc[2]))));
+      var lit = 0.3 + 0.7 * Math.abs(n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2]);
+      return { a: a, b: b, c: c, z: (a[2] + b[2] + c[2]) / 3, lit: lit };
+    }).sort(function (m, n) { return m.z - n.z; });
+    var d = planeDpr, cw = planeCv.width / d, ch = planeCv.height / d;
+    [pctx, bctx].forEach(function (c) { c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, cw, ch); });
+    // in front of him while it flies left->right (near half, and the climb out); behind him and the copy otherwise
+    var front = e > 0.05 || project(P)[2] > 0;
+
+    // the trail: faint dots along the stretch of path it just flew, fading out away from the plane.
+    // Each dot goes on the layer for its own depth, so the loop reads correctly round him.
+    function trail(len, sign) {
+      if (len < 0.001) return;
+      var gap = 9, carry = gap * 0.6, prev = null, travelled = 0;
+      for (var k = 0; k <= 120; k++) {
+        var w = planePath(q + sign * len * k / 120, R, H, 0); w[1] += bob;
+        var sp = project(w);
+        if (prev) {
+          var seg = Math.hypot(sp[0] - prev[0], sp[1] - prev[1]);
+          travelled += seg; carry += seg;
+          while (carry >= gap) {
+            carry -= gap;
+            if (travelled < sc * 1.1) continue;                 // start behind the tail, not under the plane
+            var t = (1 - k / 120) * (1 - ex), c = sp[2] > 0 ? pctx : bctx;
+            c.fillStyle = 'rgba(21,18,12,' + (0.32 * t).toFixed(3) + ')';
+            c.beginPath(); c.arc(sp[0], sp[1], 1.15 * (D / (D - sp[2])), 0, 6.2832); c.fill();
+          }
+        }
+        prev = sp;
+      }
+    }
+    trail(trailBehind, -1);
+    trail(trailAhead, 1);
+
+    var g = front ? pctx : bctx;
+    g.lineJoin = 'round'; g.lineWidth = 1.1; g.strokeStyle = 'rgba(21,18,12,.85)';
+    faces.forEach(function (fc) {
+      var c0 = [168, 158, 140], c1 = [253, 251, 246], t = fc.lit;
+      g.fillStyle = 'rgb(' + Math.round(c0[0] + (c1[0] - c0[0]) * t) + ',' + Math.round(c0[1] + (c1[1] - c0[1]) * t) + ',' + Math.round(c0[2] + (c1[2] - c0[2]) * t) + ')';
+      g.beginPath(); g.moveTo(fc.a[0], fc.a[1]); g.lineTo(fc.b[0], fc.b[1]); g.lineTo(fc.c[0], fc.c[1]); g.closePath();
+      g.fill(); g.stroke();
+    });
+    // the sketch is keyed (its whites are see-through), so cut whatever is behind him
+    // out of the back layer wherever his body is, using this frame's solid silhouette
+    if (silSheet.complete && silSheet.naturalWidth && curFrame >= SIL_F0 && curFrame <= SIL_F1) {
+      var si = curFrame - SIL_F0, bw = walker.offsetWidth;
+      bctx.globalCompositeOperation = 'destination-out';
+      bctx.drawImage(silSheet, (si % SIL_COLS) * SIL_W, Math.floor(si / SIL_COLS) * SIL_H, SIL_W, SIL_H,
+                     walker.offsetLeft - bw / 2, walker.offsetTop, bw, H);
+      bctx.globalCompositeOperation = 'source-over';
+    }
+  }
+  // silhouettes of frames 66..218 (the journey's range), 97x105 each, 16 per row (built offline from the frames)
+  var SIL_F0 = 66, SIL_F1 = 218, SIL_W = 97, SIL_H = 105, SIL_COLS = 16, silSheet = new Image();
+
+  // ---- first load: hold a blank page until fonts + the first frame are in, then play the entrance ----
+  function startEntrance() {
+    var h = document.documentElement;
+    if (h.classList.contains('ready')) { figureReady = true; return; }   // failsafe already fired
+    h.classList.remove('loading'); h.classList.add('ready');
+    setTimeout(function () { figureReady = true; curFrame = -1; }, REDUCE ? 0 : 900);   // figure focuses in after the copy
+    silSheet.src = 'uploads/silhouettes.webp';      // only needed once the plane is flying
+  }
+
   preloadFrames();
   var firstFrame = Math.round(SECTION_VT[0] * FPS) + 1;
-  if (imgs[firstFrame]) imgs[firstFrame].addEventListener('load', function () { drawFrame(curFrame < 1 ? firstFrame : curFrame); });
+  (function () {
+    var t0 = performance.now(), done = false;
+    function go() { if (done) return; done = true; setTimeout(startEntrance, Math.max(0, 400 - (performance.now() - t0))); }
+    var frameIn = new Promise(function (res) { var im = imgs[firstFrame]; if (im.complete && im.naturalWidth) res(); else { im.addEventListener('load', res); im.addEventListener('error', res); } });
+    var fontsIn = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+    Promise.all([frameIn, fontsIn]).then(go, go);
+    setTimeout(go, 4000);
+  })();
 
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', onResize);
