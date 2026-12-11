@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Suraj Bhari · Software Engineer</title>
-<meta name="description" content="Suraj Bhari, a software engineer from India building tools for streamers and gamers. Maker of StreamSnip and 60+ open-source projects.">
+<title>Suraj Bhari · Software Engineer &amp; Maker of StreamSnip</title>
+<meta name="description" content="Suraj Bhari is a software engineer from Bikaner, India, and the maker of StreamSnip. B.Tech CS (GEHU), now pursuing an MBA at Chandigarh University.">
 <meta name="author" content="Suraj Bhari">
 <meta name="robots" content="index, follow">
 <meta name="theme-color" content="#15120C">
@@ -32,7 +32,7 @@
 <meta name="twitter:image:alt" content="Suraj Bhari, Software Engineer">
 
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Person","name":"Suraj Bhari","url":"https://surajbhari.com","jobTitle":"Software Engineer","email":"surajbhari159@gmail.com","image":"https://surajbhari.com/favicon.png","alumniOf":"Graphic Era Hill University","address":{"@type":"PostalAddress","addressLocality":"Bikaner","addressRegion":"Rajasthan","addressCountry":"IN"},"sameAs":["https://github.com/SurajBhari","https://www.linkedin.com/in/suraj-bhari-323655198/","https://x.com/SurajBhari","https://www.youtube.com/@suraj_ag","https://www.instagram.com/suraj._.1436/","https://streamsnip.com"]}
+{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://surajbhari.com/#website","url":"https://surajbhari.com/","name":"Suraj Bhari","publisher":{"@id":"https://surajbhari.com/#person"}},{"@type":"ProfilePage","@id":"https://surajbhari.com/#profile","url":"https://surajbhari.com/","name":"Suraj Bhari · Software Engineer & Maker of StreamSnip","isPartOf":{"@id":"https://surajbhari.com/#website"},"mainEntity":{"@id":"https://surajbhari.com/#person"},"dateModified":"2026-12-11"},{"@type":"Person","@id":"https://surajbhari.com/#person","name":"Suraj Bhari","givenName":"Suraj","familyName":"Bhari","url":"https://surajbhari.com/","image":"https://surajbhari.com/og.png","description":"Suraj Bhari is a software engineer from Bikaner, Rajasthan, India, and the maker of StreamSnip, a live-stream clipping tool used by more than 18,000 people. He studied Computer Science at Graphic Era Hill University and is pursuing an MBA at Chandigarh University.","jobTitle":"Software Engineer","email":"mailto:surajbhari159@gmail.com","birthDate":"2003-08-14","nationality":{"@type":"Country","name":"India"},"homeLocation":{"@type":"Place","name":"Bikaner, Rajasthan, India","sameAs":"https://en.wikipedia.org/wiki/Bikaner"},"address":{"@type":"PostalAddress","addressLocality":"Bikaner","addressRegion":"Rajasthan","addressCountry":"IN"},"alumniOf":{"@type":"CollegeOrUniversity","name":"Graphic Era Hill University","url":"https://gehu.ac.in/"},"affiliation":{"@type":"CollegeOrUniversity","name":"Chandigarh University","sameAs":"https://en.wikipedia.org/wiki/Chandigarh_University"},"hasCredential":{"@type":"EducationalOccupationalCredential","credentialCategory":"degree","name":"B.Tech in Computer Science","recognizedBy":{"@type":"CollegeOrUniversity","name":"Graphic Era Hill University"}},"knowsAbout":["Python","Flask","JavaScript","Live streaming tools","YouTube","Twitch","Browser extensions","Self-hosting","Home automation","Automation"],"sameAs":["https://github.com/SurajBhari","https://www.linkedin.com/in/suraj-bhari-323655198/","https://x.com/SurajBhari","https://www.youtube.com/@suraj_ag","https://www.instagram.com/suraj._.1436/"]},{"@type":"SoftwareApplication","@id":"https://streamsnip.com/#app","name":"StreamSnip","url":"https://streamsnip.com","applicationCategory":"MultimediaApplication","operatingSystem":"Web","description":"A chat command that lets a live streamer's viewers clip a moment as it happens.","author":{"@id":"https://surajbhari.com/#person"},"creator":{"@id":"https://surajbhari.com/#person"},"datePublished":"2022"}]}
 </script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -148,6 +148,7 @@
     mask-image:linear-gradient(to bottom,transparent 0,#000 15%,#000 85%,transparent 100%);}
   .odo-reel{display:block;will-change:transform;}
   .odo-d{display:flex;align-items:center;justify-content:center;height:1em;line-height:1;}
+  .odo-d::before{content:attr(data-d);}
   .age-num{display:inline-flex;align-items:center;}
 
   /* live StreamSnip count in the "Now" chapter, rolled on the same odometer as the year */
@@ -322,7 +323,7 @@
     <div class="stage" id="stage">
 
       <!-- fixed HUD: live year / age ticker -->
-      <div class="hud">
+      <div class="hud" aria-hidden="true">
         <div class="readout-year"><span class="odo" id="yearOdo"></span></div>
         <div class="readout-age"><span id="ageBorn">BORN · 2003</span><span class="age-num age-hide" id="ageNum">AGE&nbsp;<span class="odo" id="ageOdo"></span></span></div>
       </div>
@@ -566,7 +567,9 @@
     for (var i = 0; i < n; i++) {
       var col = document.createElement('span'); col.className = 'odo-col';
       var reel = document.createElement('span'); reel.className = 'odo-reel';
-      for (var d = 0; d <= 10; d++) { var s = document.createElement('span'); s.className = 'odo-d'; s.textContent = d % 10; reel.appendChild(s); } // 0..9 then a repeated 0 for a seamless wrap
+      // digits are drawn with CSS (::before + data-d) rather than real text, so search engines
+      // don't read "0123456789" over and over as the first words of the page
+      for (var d = 0; d <= 10; d++) { var s = document.createElement('span'); s.className = 'odo-d'; s.setAttribute('data-d', d % 10); reel.appendChild(s); } // 0..9 then a repeated 0 for a seamless wrap
       col.appendChild(reel); el.appendChild(col); reels.push(reel);
     }
     return reels;
@@ -909,6 +912,7 @@
         var digits = String(d.today_count).length;
         if (digits !== liveDigits) { liveReels = buildOdo(liveOdoEl, digits); liveDigits = digits; setOdo(liveReels, liveShown); }
         liveFrom = liveShown; liveTo = d.today_count; liveT0 = performance.now();
+        liveOdoEl.setAttribute('role', 'img'); liveOdoEl.setAttribute('aria-label', String(d.today_count));
         if (d.last_clip && d.last_clip.time) {
           liveAt = Date.parse(d.last_clip.time) || 0;
           liveGame = d.last_clip.game_info && d.last_clip.game_info !== 'None' ? String(d.last_clip.game_info) : '';
